@@ -53,7 +53,7 @@ data:
     web.http.sts.path=/api/sts
     edc.tractusx.ih.participant.configurable.enable=false
     edc.iam.did.web.use.https=true
-    edc.iam.credential.revocation.mimetype=*/*
+    edc.iam.credential.revocation.mimetype=application/jwt
     edc.encryption.strict=false
 {{ range $store := list "participantcontext" "keypair" "didresource" "stsclient" "credentialrequest" "credentials" "jti" "participantcontextconfig" }}
     edc.sql.store.{{ $store }}.datasource={{ $store }}
