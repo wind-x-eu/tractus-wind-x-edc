@@ -1,0 +1,44 @@
+meta {
+  name: Create membership policy
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/v3/policydefinitions
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "@context": [
+      "https://w3id.org/dspace/2025/1/odrl-profile.jsonld",
+      { "@vocab": "https://w3id.org/edc/v0.0.1/ns/" }
+    ],
+    "@id": "{{policyId}}",
+    "policy": {
+      "@type": "Set",
+      "permission": [
+        {
+          "action": "https://w3id.org/catenax/2025/9/policy/access",
+          "constraint": {
+            "@type": "LogicalConstraint",
+            "and": [
+              {
+                "leftOperand": "https://w3id.org/catenax/2025/9/policy/Membership",
+                "operator": "eq",
+                "rightOperand": "active"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
+
+docs {
+  Access only for dataspace members (MembershipCredential = active).
+  Same shape as deployment/windx-catenax/windx-cx-seed.sh.
+}

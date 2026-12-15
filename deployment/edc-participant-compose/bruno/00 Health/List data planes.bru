@@ -1,0 +1,15 @@
+meta {
+  name: List data planes
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/v3/dataplanes
+  body: none
+  auth: inherit
+}
+
+docs {
+  Quick check that key and tunnel work. Expect one data plane in state AVAILABLE.
+}

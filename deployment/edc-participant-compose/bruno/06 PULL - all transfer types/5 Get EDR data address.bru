@@ -1,0 +1,25 @@
+meta {
+  name: 5 Get EDR data address
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/v3/edrs/{{transferProcessId}}/dataaddress?auto_refresh=true
+  body: none
+  auth: inherit
+}
+
+script:post-response {
+  const b = res.getBody();
+  if (b && b.endpoint) {
+    bru.setVar("edrEndpoint", b.endpoint);
+    bru.setVar("edrToken", b.authorization);
+  }
+}
+
+docs {
+  Same request also in **05 PULL - HTTP (one step)** — change both if you edit one.
+
+  Stores `edrEndpoint` and `edrToken` for **Fetch data**.
+}

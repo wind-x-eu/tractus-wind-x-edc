@@ -1,0 +1,40 @@
+meta {
+  name: 3 List EDRs
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/v3/edrs/request
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "@context": { "@vocab": "https://w3id.org/edc/v0.0.1/ns/" },
+    "@type": "QuerySpec",
+    "offset": 0,
+    "limit": 50,
+    "filterExpression": [
+      { "operandLeft": "agreementId", "operator": "=", "operandRight": "{{agreementId}}" }
+    ]
+  }
+}
+
+script:post-response {
+  const b = res.getBody();
+  if (Array.isArray(b) && b.length === 1) {
+    const id = b[0].transferProcessId || b[0]["@id"];
+    if (id) bru.setVar("transferProcessId", id);
+    console.log("transferProcessId = " + id + " (asset " + b[0].assetId + ")");
+  } else {
+    console.log("Expected exactly 1 EDR for agreement " + bru.getVar("agreementId") + ", got " + (Array.isArray(b) ? b.length : "error") + ". transferProcessId not changed.");
+  }
+}
+
+docs {
+  Lists the EDR of the current `agreementId` (stored by **Get negotiation**) and stores its
+  `transferProcessId` for **Get EDR data address**. Filtering by agreement avoids picking up the
+  EDR of another, older transfer.
+}

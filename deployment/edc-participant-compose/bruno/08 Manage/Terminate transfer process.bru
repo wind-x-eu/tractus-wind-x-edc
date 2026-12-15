@@ -1,0 +1,19 @@
+meta {
+  name: Terminate transfer process
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/v3/transferprocesses/{{transferProcessId}}/terminate
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "@context": { "@vocab": "https://w3id.org/edc/v0.0.1/ns/" },
+    "@type": "TerminateTransfer",
+    "reason": "terminated via Bruno"
+  }
+}

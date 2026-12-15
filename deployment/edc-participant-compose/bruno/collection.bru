@@ -1,0 +1,34 @@
+auth {
+  mode: apikey
+}
+
+auth:apikey {
+  key: X-Api-Key
+  value: {{apiKey}}
+  placement: header
+}
+
+docs {
+  # Wind-X EDC – Management API
+
+  Reaches the control plane on wind-x through an SSH tunnel; the API is not public.
+
+  1. Open the tunnel and keep it open: `ssh -L 18081:127.0.0.1:18081 wind-x`
+  2. Read the key: `ssh wind-x 'cd /srv/docker/edc && docker compose exec -T controlplane cat /secrets/mgmt_key'`
+  3. In Bruno pick the environment **wind-x** and paste the key into the secret variable `apiKey`
+     (secret variables are stored by Bruno locally, never in these files).
+
+  The key is sent as `X-Api-Key` by every request that uses `auth: inherit`. **Fetch data** uses
+  `auth: none` on purpose: it goes to the partner's public data plane, which must never see the key.
+
+  Provider side: 01 → 02 → 03 (asset, policy, contract definition).
+
+  Consumer side, after **04 Catalog** (set `catalogAssetId` first), run one folder top to bottom:
+  - **05 PULL - HTTP (one step)**: HTTP assets via `/v3/edrs`.
+  - **06 PULL - all transfer types**: any *-PULL type, e.g. Mms-PULL. Set `transferType` (and optionally `dataDestination`).
+  - **07 PUSH - all transfer types**: placeholder, not built yet.
+  - **08 Manage**: lists and terminate.
+
+  Self-test: set `counterPartyAddress`, `counterPartyId`, `providerBpn` to the own values
+  (`https://wind-x.plt.rwth-aachen.de/api/v1/dsp`, `ownDid`, `ownBpn`).
+}

@@ -1,0 +1,11 @@
+meta {
+  name: Delete contract definition
+  type: http
+  seq: 3
+}
+
+delete {
+  url: {{baseUrl}}/v3/contractdefinitions/{{contractDefinitionId}}
+  body: none
+  auth: inherit
+}

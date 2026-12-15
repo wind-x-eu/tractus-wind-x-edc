@@ -141,7 +141,9 @@ services:
       web.http.sts.path: /api/sts
       edc.tractusx.ih.participant.configurable.enable: "false"
       edc.iam.did.web.use.https: "true"
-      edc.iam.credential.revocation.mimetype: "*/*"
+      # SWMS liefert die Statusliste nur bei Accept: application/jwt signiert;
+      # bei "*/*" kommt unsigniertes JSON -> alle Credentials im Zustand ERROR.
+      edc.iam.credential.revocation.mimetype: application/jwt
       edc.encryption.strict: "false"
       # --- ConfigMap <p>-ih-datasource-config (alle Stores in DB "ih"; die
       #     Passwoerter setzt scripts/start-java.sh aus /secrets)
@@ -233,6 +235,9 @@ services:
       TX_EDC_DCP_CACHE_VALIDITY_SECONDS: "86400"
       TX_EDC_IAM_IATP_BDRS_SERVER_URL: ${BDRS_URL:?}
       TX_EDC_IAM_IATP_BDRS_CACHE_VALIDITY: "600"
+      # Revocation-Mimetype hier NICHT auf application/jwt setzen: die Control-Plane
+      # (EDC aus tractusx-edc 0.12.1) erwartet die Statusliste als JSON und scheitert
+      # am JWT mit JsonParseException (HTTP 500 auf DSP). Nur der IdentityHub braucht JWT.
       EDC_CATALOG_CACHE_EXECUTION_ENABLED: "false"
       EDC_POLICY_VALIDATION_ENABLED: "true"
       EDC_RUNTIME_ID: controlplane

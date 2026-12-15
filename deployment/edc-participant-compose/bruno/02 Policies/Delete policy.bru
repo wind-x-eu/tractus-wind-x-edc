@@ -1,0 +1,11 @@
+meta {
+  name: Delete policy
+  type: http
+  seq: 3
+}
+
+delete {
+  url: {{baseUrl}}/v3/policydefinitions/{{policyId}}
+  body: none
+  auth: inherit
+}

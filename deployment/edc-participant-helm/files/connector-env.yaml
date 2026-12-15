@@ -42,6 +42,9 @@ TX_EDC_DCP_CACHE_ENABLED: "true"
 TX_EDC_DCP_CACHE_VALIDITY_SECONDS: "86400"
 TX_EDC_IAM_IATP_BDRS_SERVER_URL: {{ .root.Values.participant.bdrsUrl | quote }}
 TX_EDC_IAM_IATP_BDRS_CACHE_VALIDITY: "600"
+# Do NOT set EDC_IAM_CREDENTIAL_REVOCATION_MIMETYPE=application/jwt here: the control plane
+# parses the status list as JSON and fails on a JWT (JsonParseException, HTTP 500 on DSP).
+# Only the IdentityHub needs application/jwt (see configmaps.yaml).
 EDC_CATALOG_CACHE_EXECUTION_ENABLED: "false"
 EDC_POLICY_VALIDATION_ENABLED: "true"
 {{ else }}
