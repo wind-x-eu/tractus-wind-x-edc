@@ -1,0 +1,15 @@
+meta {
+  name: 4 Get transfer process
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/v3/transferprocesses/{{transferProcessId}}
+  body: none
+  auth: inherit
+}
+
+docs {
+  Repeat until `state` is STARTED (or TERMINATED → see `errorDetail`).
+}

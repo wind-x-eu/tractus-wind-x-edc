@@ -1,0 +1,15 @@
+meta {
+  name: Delete asset
+  type: http
+  seq: 4
+}
+
+delete {
+  url: {{baseUrl}}/v3/assets/{{assetId}}
+  body: none
+  auth: inherit
+}
+
+docs {
+  Fails with 409 while a contract agreement references the asset.
+}

@@ -1,0 +1,48 @@
+meta {
+  name: 3 Start transfer
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/v3/transferprocesses
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {}
+}
+
+script:pre-request {
+  const agreementId = bru.getVar("agreementId");
+  if (!agreementId) throw new Error("No agreementId: run 1 Negotiate contract and 2 Get negotiation (until FINALIZED) first.");
+  const transferType = bru.getEnvVar("transferType") || "Mms-PULL";
+  // Destination: `dataDestination` from the environment (JSON) if set; otherwise the
+  // default that works for PULL: Mms-* -> {"type":"Mms"}, everything else -> {"type":"HttpProxy"}.
+  const custom = bru.getEnvVar("dataDestination");
+  const destination = custom ? JSON.parse(custom)
+    : (transferType.startsWith("Mms") ? { "type": "Mms" } : { "type": "HttpProxy" });
+  req.setBody({
+    "@context": { "@vocab": "https://w3id.org/edc/v0.0.1/ns/" },
+    "@type": "TransferRequest",
+    "counterPartyAddress": bru.getEnvVar("counterPartyAddress"),
+    "protocol": "dataspace-protocol-http",
+    "contractId": agreementId,
+    "assetId": bru.getVar("offerDatasetId"),
+    "transferType": transferType,
+    "dataDestination": destination
+  });
+}
+
+script:post-response {
+  const b = res.getBody();
+  if (b && b["@id"]) bru.setVar("transferProcessId", b["@id"]);
+}
+
+docs {
+  Starts a transfer for the current `agreementId` with `transferType` from the environment
+  (default Mms-PULL). The destination comes from the optional environment variable
+  `dataDestination` (JSON); without it: Mms-* -> {"type":"Mms"}, otherwise {"type":"HttpProxy"}.
+  Stores `transferProcessId`. Then poll **Get transfer process** until STARTED.
+}

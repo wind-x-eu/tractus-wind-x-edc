@@ -1,0 +1,30 @@
+meta {
+  name: Create contract definition
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/v3/contractdefinitions
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "@context": { "@vocab": "https://w3id.org/edc/v0.0.1/ns/" },
+    "@id": "{{contractDefinitionId}}",
+    "accessPolicyId": "{{policyId}}",
+    "contractPolicyId": "{{policyId}}",
+    "assetsSelector": {
+      "@type": "Criterion",
+      "operandLeft": "https://w3id.org/edc/v0.0.1/ns/id",
+      "operator": "=",
+      "operandRight": "{{assetId}}"
+    }
+  }
+}
+
+docs {
+  Offers `assetId` under `policyId`. Only after this does the asset show up in partners' catalogs.
+}

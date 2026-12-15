@@ -1,0 +1,56 @@
+meta {
+  name: 1 Negotiate contract
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/v3/contractnegotiations
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {}
+}
+
+script:pre-request {
+  // Body is built from the offer stored by "04 Catalog / Request partner catalog".
+  // The policy must equal the catalog offer exactly, otherwise the provider rejects
+  // the agreement ("Policy in the contract agreement is not equal to the one in the contract offer").
+  const raw = bru.getVar("offerPolicy");
+  if (!raw) throw new Error("Run '04 Catalog / Request partner catalog' first.");
+  const policy = JSON.parse(raw);
+  for (const k of ["odrl:prohibition", "odrl:obligation", "prohibition", "obligation"]) {
+    if (k in policy && Array.isArray(policy[k]) && policy[k].length === 0) delete policy[k];
+  }
+  policy["@type"] = "odrl:Offer";
+  policy["odrl:target"] = { "@id": bru.getVar("offerDatasetId") };
+  // Assigner = provider BPN (its participantId), not the DID.
+  const bpn = bru.getEnvVar("providerBpn");
+  if (bpn && !bpn.startsWith("BPNL-OF")) policy["odrl:assigner"] = { "@id": bpn };
+
+  const vocab = { "@vocab": "https://w3id.org/edc/v0.0.1/ns/" };
+  const ctx = JSON.parse(bru.getVar("catalogContext") || "{}");
+  const context = Array.isArray(ctx) ? [...ctx, vocab] : (typeof ctx === "object" ? { ...ctx, ...vocab } : [ctx, vocab]);
+
+  req.setBody({
+    "@context": context,
+    "@type": "ContractRequest",
+    "counterPartyAddress": bru.getEnvVar("counterPartyAddress"),
+    "counterPartyId": bru.getEnvVar("counterPartyId"),
+    "protocol": "dataspace-protocol-http",
+    "policy": policy
+  });
+}
+
+script:post-response {
+  const b = res.getBody();
+  if (b && b["@id"]) bru.setVar("negotiationId", b["@id"]);
+}
+
+docs {
+  Contract negotiation only, without starting a transfer. Use it for every transfer type
+  (Mms-PULL, MmsLight-PULL, HttpData-PULL, …). Stores `negotiationId`.
+  Then poll **Get negotiation** until FINALIZED, then **Start transfer**.
+}

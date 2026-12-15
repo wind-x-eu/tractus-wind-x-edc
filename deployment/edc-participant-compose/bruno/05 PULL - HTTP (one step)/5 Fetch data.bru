@@ -1,0 +1,23 @@
+meta {
+  name: 5 Fetch data
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{edrEndpoint}}
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: {{edrToken}}
+}
+
+docs {
+  Same request also in **06 PULL - all transfer types** — change both if you edit one.
+
+  Calls the partner's public data plane with the EDR token (goes over the internet, not the tunnel).
+  `auth: none` on purpose: the management key must not be sent to a partner.
+  MMS pulls take about 10 s (10 polls of 1 s each).
+}

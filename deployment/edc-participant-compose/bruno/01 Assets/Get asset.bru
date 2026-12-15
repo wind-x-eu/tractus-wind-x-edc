@@ -1,0 +1,11 @@
+meta {
+  name: Get asset
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/v3/assets/{{assetId}}
+  body: none
+  auth: inherit
+}

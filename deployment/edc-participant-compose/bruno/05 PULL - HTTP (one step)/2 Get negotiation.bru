@@ -1,0 +1,23 @@
+meta {
+  name: 2 Get negotiation
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/v3/contractnegotiations/{{negotiationId}}
+  body: none
+  auth: inherit
+}
+
+script:post-response {
+  const b = res.getBody();
+  if (b && b.contractAgreementId) bru.setVar("agreementId", b.contractAgreementId);
+}
+
+docs {
+  Same request also in **06 PULL - all transfer types** — change both if you edit one.
+
+  Repeat until `state` is FINALIZED (or TERMINATED → see `errorDetail`).
+  On FINALIZED it stores `agreementId` for the next steps.
+}

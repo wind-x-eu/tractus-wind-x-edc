@@ -1,0 +1,50 @@
+meta {
+  name: Request partner catalog
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/v3/catalog/request
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "@context": { "@vocab": "https://w3id.org/edc/v0.0.1/ns/" },
+    "@type": "CatalogRequest",
+    "counterPartyAddress": "{{counterPartyAddress}}",
+    "counterPartyId": "{{counterPartyId}}",
+    "protocol": "dataspace-protocol-http",
+    "querySpec": { "offset": 0, "limit": 50 }
+  }
+}
+
+script:post-response {
+  // Store the offer of `catalogAssetId` for "Negotiate EDR" / "Negotiate contract".
+  const cat = res.getBody();
+  if (!cat || typeof cat !== "object") return;
+  let ds = cat["dcat:dataset"] || cat["dataset"] || [];
+  if (!Array.isArray(ds)) ds = [ds];
+  const wanted = bru.getEnvVar("catalogAssetId");
+  const hit = ds.find(d => d["@id"] === wanted);
+  if (!hit) {
+    console.log("Dataset '" + wanted + "' not in catalog. Available: " + ds.map(d => d["@id"]).join(", "));
+    return;
+  }
+  let offer = hit["odrl:hasPolicy"] || hit["hasPolicy"];
+  if (Array.isArray(offer)) offer = offer[0];
+  bru.setVar("catalogContext", JSON.stringify(cat["@context"] || {}));
+  bru.setVar("offerDatasetId", hit["@id"]);
+  bru.setVar("offerPolicy", JSON.stringify(offer));
+  console.log("Stored offer " + (offer && offer["@id"]) + " for dataset " + hit["@id"]);
+}
+
+docs {
+  Set `counterPartyAddress` (partner's https://.../api/v1/dsp), `counterPartyId` (partner's DID)
+  and `catalogAssetId` in the environment.
+
+  The response script stores the offer of exactly `catalogAssetId` for **05 → 1 Negotiate EDR**
+  or **06 → 1 Negotiate contract**. If the ID is not in the catalog, the console lists the available IDs.
+}

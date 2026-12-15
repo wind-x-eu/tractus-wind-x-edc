@@ -1,0 +1,15 @@
+meta {
+  name: 07 PUSH - all transfer types
+  seq: 8
+}
+
+docs {
+  Placeholder — not built yet.
+
+  PUSH: the provider delivers the data to a destination you control (HttpData-PUSH, Mms-PUSH,
+  AmazonS3-PUSH, AzureStorage-PUSH). Same flow as 06 (Negotiate contract → Get negotiation →
+  Start transfer → Get transfer process), but with `dataDestination` pointing to that target and
+  no EDR / Fetch data step.
+
+  Needs a reachable target (HTTP endpoint, S3 bucket, Azure container) before it can be tested.
+}

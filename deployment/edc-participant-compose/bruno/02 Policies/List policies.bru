@@ -1,0 +1,20 @@
+meta {
+  name: List policies
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/v3/policydefinitions/request
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "@context": { "@vocab": "https://w3id.org/edc/v0.0.1/ns/" },
+    "@type": "QuerySpec",
+    "offset": 0,
+    "limit": 50
+  }
+}
